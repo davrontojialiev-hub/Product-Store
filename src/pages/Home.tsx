@@ -4,6 +4,32 @@ import { useProductStore } from '../store/useProductStore';
 import Header from '../components/Header';
 import CartDrawer from '../components/CartDrawer';
 
+// Объект для красивого отображения категорий в карточках товаров
+const catDisplayNames: Record<string, string> = {
+  'smartphones': 'СМАРТФОНЫ',
+  'laptops': 'НОУТБУКИ',
+  'fragrances': 'ПАРФЮМЕРИЯ',
+  'skincare': 'УХОД ЗА КОЖЕЙ',
+  'groceries': 'ПРОДУКТЫ',
+  'home-decoration': 'ДЕКОР ДОМА',
+  'furniture': 'МЕБЕЛЬ',
+  'tops': 'ОДЕЖДА',
+  'womens-dresses': 'ЖЕНСКИЕ ПЛАТЬЯ',
+  'womens-shoes': 'ЖЕНСКАЯ ОБУВЬ',
+  'mens-shirts': 'МУЖСКИЕ РУБАШКИ',
+  'mens-shoes': 'МУЖСКАЯ ОБУВЬ',
+  'mens-watches': 'ЧАСЫ',
+  'womens-watches': 'ЧАСЫ',
+  'womens-bags': 'СУМКИ',
+  'womens-jewellery': 'ЮВЕЛИРНЫЕ ИЗДЕЛИЯ',
+  'sunglasses': 'ОЧКИ',
+  'automotive': 'АВТОТОВАРЫ',
+  'motorcycle': 'МОТОТОВАРЫ',
+  'lighting': 'ОСВЕЩЕНИЕ',
+  'kitchen-accessories': 'КУХОННЫЕ АКСЕССУАРЫ',
+  'mobile-accessories': 'АКСЕССУАРЫ ДЛЯ МОБИЛЬНЫХ'
+};
+
 const Home: React.FC = () => {
   const { products, loading, error, sortBy, selectedCategory, fetchProducts, setSorting, setCategory } = useProductStore();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -19,20 +45,43 @@ const Home: React.FC = () => {
     setSearchParams({ limit: String(limit) });
   };
 
-  const catMap: Record<string, string> = {
-    'all': 'ВСЕ ТОВАРЫ',
-    'smartphones': 'ЭЛЕКТРОНИКА',
-    'laptops': 'LAPTOPS',
-    'mens-shirts': 'ОДЕЖДА',
-    'mobile-accessories': 'АКСЕССУАРЫ'
-  };
+  const categories = [
+    { id: 'all', name: 'ВСЕ ТОВАРЫ' },
+    { id: 'laptops', name: 'НОУТБУКИ' },
+    { id: 'clothing', name: 'ОДЕЖДА И ОБУВЬ' },
+    { id: 'accessories', name: 'АКСЕССУАРЫ' },
+    { id: 'groceries', name: 'ПРОДУКТЫ' },
+    { id: 'furniture', name: 'МЕБЕЛЬ' }
+  ];
 
-  const categories = ['all', 'smartphones', 'laptops', 'mens-shirts', 'mobile-accessories'];
+  let filtered = products.filter(product => {
+    if (selectedCategory === 'all') return true;
 
-  let filtered = [...products];
-  if (selectedCategory !== 'all') {
-    filtered = filtered.filter(p => p.category === selectedCategory);
-  }
+    if (selectedCategory === 'laptops') {
+      return product.category === 'laptops';
+    }
+
+    if (selectedCategory === 'clothing') {
+      if (product.category === 'laptops') return false;
+      return product.category.includes('clothing') || 
+             product.category.includes('shirts') || 
+             product.category.includes('shoes') ||
+             product.category.includes('dresses') ||
+             product.category.includes('tops');
+    }
+
+    if (selectedCategory === 'accessories') {
+      if (product.category === 'laptops') return false;
+      return product.category.includes('accessories') || 
+             product.category.includes('decoration') || 
+             product.category.includes('watches') ||
+             product.category.includes('bags') ||
+             product.category.includes('jewellery') ||
+             product.category.includes('sunglasses');
+    }
+
+    return product.category === selectedCategory;
+  });
 
   if (sortBy === 'price-low') filtered.sort((a, b) => a.price - b.price);
   else if (sortBy === 'price-high') filtered.sort((a, b) => b.price - a.price);
@@ -50,11 +99,11 @@ const Home: React.FC = () => {
         <nav className="figma-categories">
           {categories.map(cat => (
             <button
-              key={cat}
-              className={`cat-btn ${selectedCategory === cat ? 'active' : ''}`}
-              onClick={() => setCategory(cat)}
+              key={cat.id}
+              className={`cat-btn ${selectedCategory === cat.id ? 'active' : ''}`}
+              onClick={() => setCategory(cat.id)}
             >
-              {catMap[cat] || cat.toUpperCase()}
+              {cat.name}
             </button>
           ))}
         </nav>
@@ -121,7 +170,6 @@ const Home: React.FC = () => {
                       onError={(e) => {
                         if (product.thumbnail && !e.currentTarget.src.includes('cdn.dummyjson.com')) {
                           e.currentTarget.src = product.thumbnail.replace('cdn.dummyjson.com', 'cdn.dummyjson.com');
-                          // Если у тебя в базе ссылки старого формата вроде cdn.dummyjson.com, можно заменить на другую рабочую заглушку:
                         } else {
                           e.currentTarget.src = `https://picsum.photos/seed/${product.id}/300/300`; 
                         }
@@ -129,7 +177,9 @@ const Home: React.FC = () => {
                     />
                   </div>
                   <div className="meta">
-                    <span className="card-cat">{catMap[product.category] || product.category.toUpperCase()}</span>
+                    <span className="card-cat">
+                      {catDisplayNames[product.category] || product.category.toUpperCase()}
+                    </span>
                     <h3>{product.title}</h3>
                     <div className="price-line">
                       <span className="new">${discPrice}</span>

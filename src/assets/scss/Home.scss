@@ -222,13 +222,13 @@
   padding: 60px 20px;
   background: #ffffff;
   border-radius: 16px;
-  border: 1px solid #e5e7eb; // твой $border-light
+  border: 1px solid #e5e7eb; 
   margin-bottom: 30px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
   animation: slideUp 0.3s ease-out;
 
   .error-message {
-    color: #ff5a36; // твой $accent-color
+    color: #ff5a36; 
     font-weight: 600;
     margin-bottom: 20px;
     font-size: 15px;
@@ -236,7 +236,7 @@
   }
 
   .retry-btn {
-    background: #1a1a1a; // твой $text-dark
+    background: #1a1a1a; 
     color: #ffffff;
     border: none;
     padding: 12px 26px;
