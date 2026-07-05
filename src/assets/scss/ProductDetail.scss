@@ -1,0 +1,179 @@
+@use './base' as *;
+
+.detail-view-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 60px;
+  margin-top: 40px;
+  margin-bottom: 60px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .back-link {
+    color: $text-muted;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    display: inline-block;
+    margin-bottom: 20px;
+    transition: color 0.2s;
+    &:hover { color: $text-dark; }
+  }
+
+  .view-display {
+    background: #ffffff;
+    border: 1px solid $border-light;
+    border-radius: 20px;
+    height: 480px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.01);
+
+    @media (max-width: 480px) { height: 320px; }
+
+    img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+  }
+  
+  .specs-section {
+    .category-tag {
+      font-size: 11px;
+      color: $accent-color;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    h1 {
+      font-size: 36px;
+      margin: 12px 0 16px 0;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: $text-dark;
+      line-height: 1.2;
+    }
+
+    .main-desc {
+      color: $text-muted;
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 30px;
+    }
+    
+    .price-box-premium {
+      background: #ffffff;
+      border: 1px solid $border-light;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.01);
+
+      .price-row-main {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+
+        .big-price { font-size: 38px; font-weight: 800; color: $text-dark; }
+        .old-strike { font-size: 20px; text-decoration: line-through; color: $text-muted; }
+        .disc-tag {
+          font-size: 12px;
+          background: #ffebe7;
+          color: $accent-color;
+          padding: 4px 10px;
+          font-weight: 700;
+          border-radius: 6px;
+        }
+      }
+
+      .stock-status-line {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 16px;
+        font-size: 13px;
+        font-weight: 600;
+        .dot { width: 8px; height: 8px; border-radius: 50%; }
+      }
+    }
+
+    .interactive-actions {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 15px;
+
+      .qty-selector {
+        display: flex;
+        border: 1px solid $border-light;
+        border-radius: 10px;
+        background: #ffffff;
+        overflow: hidden;
+
+        button {
+          background: none;
+          border: none;
+          width: 44px;
+          cursor: pointer;
+          font-size: 18px;
+          font-weight: 600;
+          color: $text-dark;
+          &:hover { background: #f3f4f6; }
+        }
+
+        input {
+          border: none;
+          width: 45px;
+          text-align: center;
+          font-weight: 700;
+          font-size: 15px;
+          color: $text-dark;
+          outline: none;
+        }
+      }
+
+      .add-to-cart-btn {
+        flex-grow: 1;
+        background: $text-dark;
+        color: #ffffff;
+        border: none;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 14px;
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        transition: all 0.2s;
+
+        &:hover { background: #333333; }
+        &.success { background: #24b26b; color: white; }
+      }
+    }
+
+    .savings-alert {
+      font-size: 13px;
+      color: $text-muted;
+      margin-bottom: 35px;
+      font-weight: 500;
+      .highlight { color: #24b26b; font-weight: 700; }
+    }
+
+    .luxury-table {
+      border-top: 1px solid $border-light;
+      .row {
+        display: flex;
+        justify-content: space-between;
+        padding: 16px 0;
+        border-bottom: 1px solid $border-light;
+        font-size: 14px;
+        .L { color: $text-muted; font-weight: 500; }
+        .R { color: $text-dark; font-weight: 600; }
+      }
+    }
+  }
+}
