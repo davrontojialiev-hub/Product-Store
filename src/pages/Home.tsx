@@ -119,7 +119,12 @@ const Home: React.FC = () => {
                       src={product.thumbnail || (product.images && product.images[0]) || 'https://via.placeholder.com/300'}
                       alt={product.title}
                       onError={(e) => {
-                        e.currentTarget.src = 'https://via.placeholder.com/300';
+                        if (product.thumbnail && !e.currentTarget.src.includes('cdn.dummyjson.com')) {
+                          e.currentTarget.src = product.thumbnail.replace('cdn.dummyjson.com', 'cdn.dummyjson.com');
+                          // Если у тебя в базе ссылки старого формата вроде cdn.dummyjson.com, можно заменить на другую рабочую заглушку:
+                        } else {
+                          e.currentTarget.src = `https://picsum.photos/seed/${product.id}/300/300`; 
+                        }
                       }}
                     />
                   </div>
