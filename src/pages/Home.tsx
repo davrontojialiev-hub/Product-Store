@@ -1,18 +1,18 @@
-import React, { useEffect, useState } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import React, { useEffect, useState, type FC } from 'react';
+import { Link } from 'react-router-dom';
 import { useProductStore } from '../store/useProductStore';
 import Header from '../components/Header';
 import CartDrawer from '../components/CartDrawer';
 
-// Объект для красивого отображения категорий в карточках товаров
 const catDisplayNames: Record<string, string> = {
-  'smartphones': 'СМАРТФОНЫ',
-  'laptops': 'НОУТБУКИ',
+  'beauty': 'КОСМЕТИКА',
   'fragrances': 'ПАРФЮМЕРИЯ',
-  'skincare': 'УХОД ЗА КОЖЕЙ',
-  'groceries': 'ПРОДУКТЫ',
-  'home-decoration': 'ДЕКОР ДОМА',
   'furniture': 'МЕБЕЛЬ',
+  'groceries': 'ПРОДУКТЫ',
+  'laptops': 'НОУТБУКИ',
+  'smartphones': 'СМАРТФОНЫ',
+  'skincare': 'УХОД ЗА КОЖЕЙ',
+  'home-decoration': 'ДЕКОР ДОМА',
   'tops': 'ОДЕЖДА',
   'womens-dresses': 'ЖЕНСКИЕ ПЛАТЬЯ',
   'womens-shoes': 'ЖЕНСКАЯ ОБУВЬ',
@@ -30,65 +30,50 @@ const catDisplayNames: Record<string, string> = {
   'mobile-accessories': 'АКСЕССУАРЫ ДЛЯ МОБИЛЬНЫХ'
 };
 
-const Home: React.FC = () => {
-  const { products, loading, error, sortBy, selectedCategory, fetchProducts, setSorting, setCategory } = useProductStore();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [cols, setCols] = useState<3 | 4>(4);
+const Home: FC = () => {
+  const { 
+    products, 
+    loading, 
+    error, 
+    sortBy, 
+    selectedCategory, 
+    currentPage,       
+    totalProducts,     
+    fetchProducts, 
+    setSorting, 
+    setCategory,
+    setCurrentPage     
+  } = useProductStore();
 
-  const currentLimit = Number(searchParams.get('limit')) || 12;
+  const [cols, setCols] = useState<3 | 4>(4);
 
   useEffect(() => {
     fetchProducts();
-  }, []);
-
-  const changeLimit = (limit: number | string) => {
-    setSearchParams({ limit: String(limit) });
-  };
+  }, [currentPage, sortBy, selectedCategory]); 
 
   const categories = [
     { id: 'all', name: 'ВСЕ ТОВАРЫ' },
-    { id: 'laptops', name: 'НОУТБУКИ' },
-    { id: 'clothing', name: 'ОДЕЖДА И ОБУВЬ' },
-    { id: 'accessories', name: 'АКСЕССУАРЫ' },
+    { id: 'beauty', name: 'КОСМЕТИКА' },
+    { id: 'fragrances', name: 'ПАРФЮМЕРИЯ' },
+    { id: 'furniture', name: 'МЕБЕЛЬ' },
     { id: 'groceries', name: 'ПРОДУКТЫ' },
-    { id: 'furniture', name: 'МЕБЕЛЬ' }
+    { id: 'laptops', name: 'НОУТБУКИ' }
   ];
 
-  let filtered = products.filter(product => {
+  const safeProducts = Array.isArray(products) ? products : [];
+
+  const filtered = safeProducts.filter(product => {
+    if (!product || !product.category) return false;
     if (selectedCategory === 'all') return true;
-
-    if (selectedCategory === 'laptops') {
-      return product.category === 'laptops';
-    }
-
-    if (selectedCategory === 'clothing') {
-      if (product.category === 'laptops') return false;
-      return product.category.includes('clothing') || 
-             product.category.includes('shirts') || 
-             product.category.includes('shoes') ||
-             product.category.includes('dresses') ||
-             product.category.includes('tops');
-    }
-
-    if (selectedCategory === 'accessories') {
-      if (product.category === 'laptops') return false;
-      return product.category.includes('accessories') || 
-             product.category.includes('decoration') || 
-             product.category.includes('watches') ||
-             product.category.includes('bags') ||
-             product.category.includes('jewellery') ||
-             product.category.includes('sunglasses');
-    }
-
-    return product.category === selectedCategory;
+    return product.category.toLowerCase() === selectedCategory.toLowerCase();
   });
 
-  if (sortBy === 'price-low') filtered.sort((a, b) => a.price - b.price);
-  else if (sortBy === 'price-high') filtered.sort((a, b) => b.price - a.price);
-  else if (sortBy === 'title') filtered.sort((a, b) => a.title.localeCompare(b.title));
-  else if (sortBy === 'discount') filtered.sort((a, b) => b.discountPercentage - a.discountPercentage);
+ const pageCount = Math.ceil((totalProducts || 0) / 12);
 
-  const displayed = filtered.slice(0, currentLimit === 100 ? filtered.length : currentLimit);
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <div className="light-premium-theme">
@@ -101,7 +86,10 @@ const Home: React.FC = () => {
             <button
               key={cat.id}
               className={`cat-btn ${selectedCategory === cat.id ? 'active' : ''}`}
-              onClick={() => setCategory(cat.id)}
+              onClick={() => {
+                setCategory(cat.id);
+                setCurrentPage(1); 
+              }}
             >
               {cat.name}
             </button>
@@ -111,32 +99,19 @@ const Home: React.FC = () => {
         <div className="controls-row">
           <div className="control-group">
             <span className="lbl">СОРТИРОВКА:</span>
-            <select value={sortBy} onChange={(e) => setSorting(e.target.value)}>
+            <select value={sortBy} onChange={(e) => { setSorting(e.target.value); setCurrentPage(1); }}>
               <option value="">ПО УМОЛЧАНИЮ</option>
+              <option value="title">ПО НАЗВАНИЮ</option>
               <option value="price-low">ЦЕНА: МЕНЬШЕ → БОЛЬШЕ</option>
               <option value="price-high">ЦЕНА: БОЛЬШЕ → МЕНЬШЕ</option>
-              <option value="discount">ПО РАЗМЕРУ СКИДКИ</option>
-              <option value="title">ПО АЛФАВИТУ</option>
+              <option value="stock-high">ПО КОЛИЧЕСТВУ</option>
             </select>
           </div>
 
-          <div className="control-group">
-            <span className="lbl">ПОКАЗАТЬ:</span>
-            <div className="limit-buttons">
-              {[12, 30, 45, 100].map(val => (
-                <button
-                  key={val}
-                  className={currentLimit === val ? 'active' : ''}
-                  onClick={() => changeLimit(val)}
-                >
-                  {val === 100 ? 'ВСЕ' : val}
-                </button>
-              ))}
-            </div>
-          </div>
-
           <div className="right-controls">
-            <span className="items-indicator">{displayed.length} ТОВАРОВ</span>
+            <span className="items-indicator" translate="no">
+              {filtered.length} ТОВАРОВ
+            </span>
             <div className="grid-switcher">
               <button className={cols === 4 ? 'active' : ''} onClick={() => setCols(4)}>4 Колонки</button>
               <button className={cols === 3 ? 'active' : ''} onClick={() => setCols(3)}>3 Колонки</button>
@@ -144,7 +119,7 @@ const Home: React.FC = () => {
           </div>
         </div>
 
-        {loading && products.length === 0 && (
+        {loading && (
           <div className="premium-loader">Загрузка каталога...</div>
         )}
 
@@ -157,39 +132,85 @@ const Home: React.FC = () => {
           </div>
         )}
 
-        {!loading && !error && products.length > 0 && (
-          <div className={`products-premium-grid cols-${cols}`}>
-            {displayed.map(product => {
-              const discPrice = (product.price * (1 - product.discountPercentage / 100)).toFixed(0);
-              return (
-                <Link to={`/product/${product.id}`} key={product.id} className="premium-card">
-                  <div className="img-holder">
-                    <img
-                      src={product.thumbnail || (product.images && product.images[0]) || 'https://via.placeholder.com/300'}
-                      alt={product.title}
-                      onError={(e) => {
-                        if (product.thumbnail && !e.currentTarget.src.includes('cdn.dummyjson.com')) {
-                          e.currentTarget.src = product.thumbnail.replace('cdn.dummyjson.com', 'cdn.dummyjson.com');
-                        } else {
+        {!loading && !error && filtered.length > 0 && (
+          <>
+            <div className={`products-premium-grid cols-${cols}`}>
+              {filtered.map(product => {
+                if (!product) return null;
+                
+                const price = product.price || 0;
+                const discount = product.discountPercentage || 0;
+                const discPrice = (price * (1 - discount / 100)).toFixed(0);
+
+                return (
+                  <Link to={`/product/${product.id}`} key={product.id} className="premium-card">
+                    <div className="img-holder">
+                      <img
+                        src={product.thumbnail || (product.images && product.images[0]) || 'https://via.placeholder.com/300'}
+                        alt={product.title || 'Товар'}
+                        onError={(e) => {
                           e.currentTarget.src = `https://picsum.photos/seed/${product.id}/300/300`; 
-                        }
-                      }}
-                    />
-                  </div>
-                  <div className="meta">
-                    <span className="card-cat">
-                      {catDisplayNames[product.category] || product.category.toUpperCase()}
-                    </span>
-                    <h3>{product.title}</h3>
-                    <div className="price-line">
-                      <span className="new">${discPrice}</span>
-                      <span className="old">${product.price}</span>
-                      <span className="badge">-{Math.round(product.discountPercentage)}%</span>
+                        }}
+                      />
                     </div>
-                  </div>
-                </Link>
-              );
-            })}
+                    <div className="meta">
+                      <span className="card-cat" translate="no">
+                        {(product.category && catDisplayNames[product.category]) || (product.category ? product.category.toUpperCase() : 'ТОВАР')}
+                      </span>
+                      <h3>{product.title || 'Без названия'}</h3>
+                      <p className="card-description">{product.description || ''}</p>
+                      
+                      <div className="card-footer" translate="no">
+                        <div className="price-line">
+                          <span className="new">${discPrice}</span>
+                          <span className="old">${price}</span>
+                          <span className="badge">-{Math.round(discount)}%</span>
+                        </div>
+                        <span className="card-stock">В наличии: {product.stock || 0} шт.</span>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+
+            {pageCount > 1 && (
+              <div className="premium-pagination-container">
+                <button 
+                  disabled={currentPage === 1} 
+                  onClick={() => handlePageChange(currentPage - 1)}
+                  className="pagination-arrow-btn"
+                >
+                  &lt; Назад
+                </button>
+                
+                <div className="pagination-pages-list">
+                  {Array.from({ length: pageCount }, (_, i) => i + 1).map(page => (
+                    <button
+                      key={page}
+                      className={`pagination-page-btn ${currentPage === page ? 'active' : ''}`}
+                      onClick={() => handlePageChange(page)}
+                    >
+                      {page}
+                    </button>
+                  ))}
+                </div>
+
+                <button 
+                  disabled={currentPage === pageCount} 
+                  onClick={() => handlePageChange(currentPage + 1)}
+                  className="pagination-arrow-btn"
+                >
+                  Вперед &gt;
+                </button>
+              </div>
+            )}
+          </>
+        )}
+
+        {!loading && !error && filtered.length === 0 && (
+          <div style={{ textAlign: 'center', padding: '60px 0', color: '#767676' }}>
+            <h3>Товары в этой категории на текущей странице не найдены</h3>
           </div>
         )}
       </main>

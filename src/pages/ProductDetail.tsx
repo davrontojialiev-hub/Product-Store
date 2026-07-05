@@ -1,8 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Navigation, Pagination } from 'swiper/modules';
 import { useProductStore } from '../store/useProductStore';
 import Header from '../components/Header';
 import CartDrawer from '../components/CartDrawer';
+
+import 'swiper/swiper-bundle.css';
 
 const ProductDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -40,8 +44,30 @@ const ProductDetail: React.FC = () => {
       <main className="container detail-view-layout">
         <div className="gallery-section">
           <Link to="/" className="back-link">← НАЗАД В КАТАЛОГ</Link>
-          <div className="view-display">
-            <img src={currentProduct.thumbnail} alt={currentProduct.title} />
+          <div className="view-display" style={{ width: '100%', maxWidth: '500px', margin: '0 auto' }}>
+            {currentProduct.images && currentProduct.images.length > 0 ? (
+              <Swiper
+                modules={[Navigation, Pagination]}
+                spaceBetween={10}
+                slidesPerView={1}
+                navigation
+                pagination={{ clickable: true }}
+                loop={currentProduct.images.length > 1}
+                style={{ width: '100%', height: 'auto' }}
+              >
+                {currentProduct.images.map((img, idx) => (
+                  <SwiperSlide key={idx}>
+                    <img 
+                      src={img} 
+                      alt={`${currentProduct.title} - ${idx + 1}`} 
+                      style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                    />
+                  </SwiperSlide>
+                ))}
+              </Swiper>
+            ) : (
+              <img src={currentProduct.thumbnail} alt={currentProduct.title} />
+            )}
           </div>
         </div>
 
